@@ -14,13 +14,12 @@ import android.media.projection.MediaProjectionManager;
 import android.os.Build;
 import android.os.IBinder;
 import androidx.annotation.Nullable;
-import java.nio.ByteBuffer;
+import org.webrtc.audio.AppAudioBridge;
 
 public class InternalAudioService extends Service {
     public static MediaProjection mediaProjection;
     public static AudioRecord internalAudioRecord;
     public static volatile boolean isCapturing = false;
-    public static final byte[] latestAudioBuffer = new byte[1920];
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
@@ -70,27 +69,17 @@ public class InternalAudioService extends Service {
 
         internalAudioRecord.startRecording();
         isCapturing = true;
+        AppAudioBridge.isCapturing = true;
 
         new Thread(() -> {
             byte[] temp = new byte[1920];
             while (isCapturing && internalAudioRecord != null) {
                 int read = internalAudioRecord.read(temp, 0, temp.length);
                 if (read > 0) {
-                    synchronized (latestAudioBuffer) {
-                        System.arraycopy(temp, 0, latestAudioBuffer, 0, read);
-                    }
+                    AppAudioBridge.updateAudio(temp, read);
                 }
             }
         }).start();
-    }
-
-    public static void replaceWithAppAudio(ByteBuffer micBuffer, int length) {
-        if (!isCapturing || micBuffer == null) return;
-        synchronized (latestAudioBuffer) {
-            int copyLen = Math.min(length, latestAudioBuffer.length);
-            micBuffer.position(0);
-            micBuffer.put(latestAudioBuffer, 0, copyLen);
-        }
     }
 
     private void createNotificationChannel() {
@@ -105,6 +94,7 @@ public class InternalAudioService extends Service {
     @Override
     public void onDestroy() {
         isCapturing = false;
+        AppAudioBridge.isCapturing = false;
         if (internalAudioRecord != null) {
             internalAudioRecord.stop();
             internalAudioRecord.release();
@@ -119,3 +109,4 @@ public class InternalAudioService extends Service {
         return null;
     }
 }
+
