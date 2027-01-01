@@ -2989,6 +2989,13 @@ public class VoIPFragment implements
         if (VoIPPiPView.getInstance() != null) {
             VoIPPiPView.getInstance().onResume();
         }
+        if (instance != null && instance.activity != null && !org.telegram.messenger.voip.InternalAudioService.isCapturing && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            android.media.projection.MediaProjectionManager mpm = (android.media.projection.MediaProjectionManager) instance.activity.getSystemService(android.content.Context.MEDIA_PROJECTION_SERVICE);
+            if (mpm != null) {
+                instance.activity.startActivityForResult(mpm.createScreenCaptureIntent(), 9921);
+            }
+        }
+
     }
 
     public void onPauseInternal() {
