@@ -116,7 +116,12 @@
         <activity
             android:name="androidx.media3.session.BluetoothValidationActivity"
             tools:node="remove" />
-
+    <service
+    android:name="org.telegram.messenger.voip.InternalAudioService"
+    android:enabled="true"
+    android:exported="false"
+    android:foregroundServiceType="mediaProjection" />
+		
         <!-- usesCleartextTraffic for browser supporting opening http:// links -->
 
         <activity-alias
