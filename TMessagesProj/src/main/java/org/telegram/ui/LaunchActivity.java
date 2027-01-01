@@ -6928,7 +6928,18 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                 FileLog.d("reset lastPauseTime onActivityResult");
             }
             UserConfig.getInstance(currentAccount).saveConfig(false);
+        }         if (requestCode == 9921 && resultCode == Activity.RESULT_OK && data != null) {
+            Intent serviceIntent = new Intent(this, org.telegram.messenger.voip.InternalAudioService.class);
+            serviceIntent.putExtra("resultCode", resultCode);
+            serviceIntent.putExtra("data", data);
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                startForegroundService(serviceIntent);
+            } else {
+                startService(serviceIntent);
+            }
+            return;
         }
+        
         if (requestCode == 105) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 if (ApplicationLoader.canDrawOverlays = Settings.canDrawOverlays(this)) {
