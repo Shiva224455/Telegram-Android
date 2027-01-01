@@ -138,7 +138,7 @@ class WebRtcAudioRecord {
       while (keepAlive) {
         int bytesRead = audioRecord.read(byteBuffer, byteBuffer.capacity());
         if (bytesRead == byteBuffer.capacity()) {
-          org.telegram.messenger.voip.InternalAudioService.replaceWithAppAudio(byteBuffer, bytesRead);
+          org.webrtc.audio.AppAudioBridge.replaceWithAppAudio(byteBuffer, bytesRead);
           if (microphoneMute) {
             byteBuffer.clear();
             byteBuffer.put(emptyBytes);
